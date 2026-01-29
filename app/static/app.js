@@ -13,6 +13,7 @@ let activeStream = null;
 let detector = null;
 let scanning = false;
 let scanMode = null; // 'shelf' or 'isbn'
+let zxReader = null;
 
 function setStatus(message) {
   statusEl.textContent = message;
@@ -22,9 +23,12 @@ function supportsBarcodeDetector() {
   return "BarcodeDetector" in window;
 }
 
+function supportsZXing() {
+  return typeof ZXing !== "undefined" && ZXing.BrowserMultiFormatReader;
+}
+
 async function initDetector() {
   if (!supportsBarcodeDetector()) {
-    setStatus("BarcodeDetector not supported; use manual input.");
     return null;
   }
   const formats = [
@@ -55,6 +59,9 @@ async function startCamera() {
 }
 
 function stopCamera() {
+  if (zxReader) {
+    zxReader.reset();
+  }
   if (activeStream) {
     activeStream.getTracks().forEach((track) => track.stop());
   }
@@ -89,11 +96,38 @@ async function scanLoop() {
 async function beginScan(mode) {
   scanMode = mode;
   detector = detector || (await initDetector());
-  if (!detector) return;
-  await startCamera();
+  if (detector) {
+    await startCamera();
+    scanning = true;
+    setStatus(`Scanning ${mode}...`);
+    scanLoop();
+    return;
+  }
+
+  if (!supportsZXing()) {
+    setStatus("Barcode scanning not supported; use manual input.");
+    return;
+  }
+
+  zxReader = zxReader || new ZXing.BrowserMultiFormatReader();
   scanning = true;
   setStatus(`Scanning ${mode}...`);
-  scanLoop();
+  zxReader.decodeFromVideoDevice(null, video, (result, err) => {
+    if (result) {
+      const code = result.getText();
+      if (scanMode === "shelf") {
+        shelfInput.value = code;
+      } else if (scanMode === "isbn") {
+        isbnInput.value = code;
+      }
+      setStatus(`Scanned ${scanMode}: ${code}`);
+      scanning = false;
+      zxReader.reset();
+    }
+    if (err && !scanning) {
+      console.error(err);
+    }
+  });
 }
 
 async function saveMapping() {
