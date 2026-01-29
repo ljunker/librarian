@@ -2,7 +2,7 @@ services:
   librarian:
     build: .
     ports:
-      - "8000:8000"
+      - "9784:9784"
     volumes:
       - librarian-data:/data
     restart: unless-stopped
