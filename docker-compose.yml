@@ -1,0 +1,11 @@
+services:
+  librarian:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - librarian-data:/data
+    restart: unless-stopped
+
+volumes:
+  librarian-data:

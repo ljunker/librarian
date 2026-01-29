@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Librarian Scanner</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <div>
+          <h1>Librarian</h1>
+          <p>Scan a shelf QR, then scan an ISBN barcode.</p>
+        </div>
+        <div class="status" id="status">Ready</div>
+      </header>
+
+      <section class="panel">
+        <div class="field">
+          <label for="shelfQr">Shelf QR</label>
+          <div class="row">
+            <input id="shelfQr" placeholder="Scan or type shelf label" />
+            <button id="scanShelf" class="primary">Scan QR</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="isbn">ISBN</label>
+          <div class="row">
+            <input id="isbn" placeholder="Scan or type ISBN" />
+            <button id="scanIsbn" class="primary">Scan ISBN</button>
+          </div>
+        </div>
+
+        <button id="save" class="accent">Save mapping</button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Recent mappings</h2>
+          <button id="refresh" class="ghost">Refresh</button>
+        </div>
+        <div id="list" class="list"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Scanner</h2>
+        <div class="scanner" id="scanner">
+          <video id="video" playsinline></video>
+          <div class="scan-overlay" id="overlay"></div>
+        </div>
+        <div class="hint" id="hint">
+          Allow camera access. Move the code into the frame.
+        </div>
+        <button id="stop" class="ghost">Stop camera</button>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
